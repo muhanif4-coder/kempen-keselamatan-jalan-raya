@@ -1,0 +1,45 @@
+
+name: Render Video Keselamatan Jalan Raya
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download project
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22.19.0'
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Check HyperFrames project
+        run: npx --yes hyperframes@0.10.82 lint
+
+      - name: Verify composition
+        run: npx --yes hyperframes@0.10.82 check
+
+      - name: Render MP4
+        run: |
+          mkdir -p renders
+          npx --yes hyperframes@0.10.82 render \
+            --output renders/keselamatan-jalan-raya.mp4
+
+      - name: Upload rendered video
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-keselamatan-jalan-raya
+          path: renders/keselamatan-jalan-raya.mp4
+          if-no-files-found: error
